@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>사다리타기 게임 - 무료 온라인 사다리 게임</title>
+  <meta name="description" content="무료 온라인 사다리타기 게임! 최대 8명 참가자와 결과를 입력하면 사다리가 자동으로 생성됩니다. 애니메이션으로 선을 타고 내려가며 결과를 확인하세요.">
+  <meta name="keywords" content="사다리타기, 사다리게임, 사다리 게임, 무료 사다리, 온라인 사다리타기">
+  <meta name="author" content="Lowkey Ladder">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://chowane.github.io/lowkey-ladder/">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="사다리타기 게임 - 무료 온라인 사다리 게임">
+  <meta property="og:description" content="무료 온라인 사다리타기 게임! 최대 8명 참가자와 결과를 입력하면 사다리가 자동으로 생성됩니다.">
+  <meta property="og:url" content="https://chowane.github.io/lowkey-ladder/">
+  <meta property="og:image" content="https://chowane.github.io/lowkey-ladder/og-image.png">
+  <meta property="og:locale" content="ko_KR">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="사다리타기 게임 - 무료 온라인 사다리 게임">
+  <meta name="twitter:description" content="무료 온라인 사다리타기 게임! 최대 8명 참가자와 결과를 입력하면 사다리가 자동으로 생성됩니다.">
+
+  <script src="https://cdn.tailwindcss.com/3.4.1"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap');
+
+    * { font-family: 'Noto Sans KR', sans-serif; box-sizing: border-box; }
+
+    body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; }
+
+    .card { background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.2); }
+
+    .input-field {
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      width: 100%;
+      font-size: 15px;
+      transition: border-color 0.2s;
+      outline: none;
+    }
+    .input-field:focus { border-color: #7c3aed; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #7c3aed, #db2777);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 24px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      transition: transform 0.1s, box-shadow 0.2s;
+      box-shadow: 0 4px 15px rgba(124,58,237,0.4);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(124,58,237,0.5); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .btn-secondary {
+      background: white;
+      color: #7c3aed;
+      border: 2px solid #7c3aed;
+      border-radius: 12px;
+      padding: 12px 20px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-secondary:hover { background: #7c3aed; color: white; }
+
+    .btn-fun {
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+    }
+
+    #ladderCanvas { border-radius: 12px; display: block; margin: 0 auto; }
+
+    .result-badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 14px;
+      margin: 4px;
+    }
+
+    .reveal-btn {
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 3px 10px rgba(245,158,11,0.4);
+    }
+    .reveal-btn:hover { transform: scale(1.05); }
+    .reveal-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+    .speed-control input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: #e2e8f0;
+      outline: none;
+    }
+    .speed-control input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #7c3aed;
+      cursor: pointer;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      background: #f1f5f9;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #7c3aed, #db2777);
+      color: white;
+      border-radius: 10px;
+    }
+    .tab-btn:first-child { border-radius: 10px 0 0 10px; }
+    .tab-btn:last-child { border-radius: 0 10px 10px 0; }
+
+    .participant-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+    .participant-row .num-badge {
+      width: 28px; height: 28px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 13px; color: white; flex-shrink: 0;
+    }
+
+    .colors-arr { --c0:#ef4444;--c1:#f97316;--c2:#eab308;--c3:#22c55e;--c4:#3b82f6;--c5:#8b5cf6;--c6:#ec4899;--c7:#14b8a6; }
+    .num-badge:nth-child(1) { background: var(--c0); }
+
+    .path-anim { animation: pathPulse 0.3s ease-in-out; }
+    @keyframes pathPulse { 0%,100% { opacity:1; } 50% { opacity:0.6; } }
+
+    .result-reveal { animation: revealPop 0.4s cubic-bezier(0.34,1.56,0.64,1); }
+    @keyframes revealPop { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+    .share-toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #1e293b; color: white; padding: 12px 24px; border-radius: 25px;
+      font-size: 14px; font-weight: 600; z-index: 9999;
+      animation: toastIn 0.3s ease-out;
+      display: none;
+    }
+    @keyframes toastIn { from { transform: translateX(-50%) translateY(20px); opacity:0; } to { transform: translateX(-50%) translateY(0); opacity:1; } }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .adsense-placeholder {
+      background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #94a3b8;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      padding: 10px;
+    }
+  </style>
+</head>
+<body class="py-4 px-3">
+
+<!-- ADSENSE:header -->
+<div class="adsense-placeholder mx-auto mb-4" style="max-width:600px;height:60px;">
+  <!-- AdSense 광고 영역 - 헤더 -->
+</div>
+
+<div class="mx-auto" style="max-width:600px;">
+
+  <!-- 헤더 -->
+  <div class="text-center mb-5">
+    <div style="font-size:48px; line-height:1;">🪜</div>
+    <h1 class="text-3xl font-black text-white mt-2" style="text-shadow:0 2px 10px rgba(0,0,0,0.3);">사다리타기</h1>
+    <p class="text-purple-200 text-sm mt-1 font-medium">무료 온라인 사다리 게임</p>
+  </div>
+
+  <!-- 메인 카드 -->
+  <div class="card p-5 mb-4" id="setupSection">
+
+    <!-- 참가자 수 선택 -->
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="font-black text-gray-800 text-lg">👥 참가자 설정</h2>
+      <div class="flex gap-2 items-center">
+        <span class="text-sm text-gray-500">인원:</span>
+        <select id="participantCount" class="input-field" style="width:70px;padding:6px 10px;">
+          <option value="2">2명</option>
+          <option value="3">3명</option>
+          <option value="4" selected>4명</option>
+          <option value="5">5명</option>
+          <option value="6">6명</option>
+          <option value="7">7명</option>
+          <option value="8">8명</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- 참가자 / 결과 탭 -->
+    <div class="flex mb-4" style="border-radius:10px;overflow:hidden;">
+      <button class="tab-btn active" id="tabParticipants" onclick="switchTab('participants')">🙋 참가자</button>
+      <button class="tab-btn" id="tabResults" onclick="switchTab('results')">🎁 결과/벌칙</button>
+    </div>
+
+    <!-- 참가자 입력 -->
+    <div id="participantsTab">
+      <div id="participantInputs"></div>
+    </div>
+
+    <!-- 결과 입력 -->
+    <div id="resultsTab" style="display:none;">
+      <div id="resultInputs"></div>
+    </div>
+
+    <!-- 속도 조절 -->
+    <div class="speed-control mt-4 mb-4">
+      <div class="flex justify-between items-center mb-1">
+        <span class="text-sm font-700 text-gray-600">🏃 애니메이션 속도</span>
+        <span class="text-sm font-700 text-purple-600" id="speedLabel">보통</span>
+      </div>
+      <input type="range" id="speedSlider" min="1" max="5" value="3" oninput="updateSpeed()">
+    </div>
+
+    <!-- 버튼 -->
+    <button class="btn-primary" onclick="generateLadder()">🎲 사다리 생성!</button>
+  </div>
+
+  <!-- ADSENSE:middle -->
+  <div class="adsense-placeholder mb-4" style="height:90px;">
+    <!-- AdSense 광고 영역 - 중간 -->
+  </div>
+
+  <!-- 사다리 캔버스 섹션 -->
+  <div class="card p-4 mb-4 section" id="ladderSection">
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="font-black text-gray-800 text-lg">🪜 사다리</h2>
+      <button class="btn-fun" style="background:#f1f5f9;color:#374151;" onclick="regenerateLadder()">🔄 다시 생성</button>
+    </div>
+    <canvas id="ladderCanvas"></canvas>
+
+    <!-- 공개 방식 선택 -->
+    <div class="flex gap-2 mt-4">
+      <button class="btn-secondary flex-1" onclick="revealAll()">👀 전체 공개</button>
+      <button class="btn-secondary flex-1" onclick="startRevealOne()">☝️ 한 명씩</button>
+    </div>
+  </div>
+
+  <!-- 한 명씩 공개 -->
+  <div class="card p-4 mb-4 section" id="revealOneSection">
+    <h2 class="font-black text-gray-800 text-lg mb-3">☝️ 한 명씩 확인</h2>
+    <div id="revealButtons"></div>
+    <button class="btn-secondary w-full mt-3" onclick="backToLadder()">← 사다리로 돌아가기</button>
+  </div>
+
+  <!-- 결과 섹션 -->
+  <div class="card p-4 mb-4 section" id="resultsSection">
+    <h2 class="font-black text-gray-800 text-lg mb-3">🎉 결과 발표!</h2>
+    <div id="resultsDisplay"></div>
+
+    <!-- 공유 버튼 -->
+    <div class="flex gap-2 mt-4">
+      <button class="btn-primary" onclick="shareGame()" style="flex:1;">📤 게임 공유</button>
+      <button class="btn-secondary" onclick="resetGame()" style="flex:1;">🔁 새 게임</button>
+    </div>
+  </div>
+
+  <!-- 한 명씩 결과 모달 -->
+  <div id="resultModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:1000;display:flex;align-items:center;justify-content:center;" class="hidden">
+    <div class="card p-6 text-center" style="max-width:280px;width:90%;margin:16px;">
+      <div id="modalEmoji" style="font-size:60px;line-height:1.2;">🎉</div>
+      <div id="modalName" class="text-2xl font-black mt-2 text-gray-800"></div>
+      <div class="text-gray-500 text-sm my-1">의 결과는...</div>
+      <div id="modalResult" class="text-3xl font-black text-purple-600 mt-2 result-reveal"></div>
+      <button class="btn-primary mt-4" onclick="closeModal()">확인!</button>
+    </div>
+  </div>
+
+  <!-- 푸터 -->
+  <div class="text-center text-purple-200 text-xs py-3">
+    <a href="privacy.html" class="underline opacity-70 hover:opacity-100">개인정보처리방침</a>
+    <span class="mx-2">·</span>
+    <span>© 2024 사다리타기 게임</span>
+  </div>
+
+  <!-- ADSENSE:bottom -->
+  <div class="adsense-placeholder mb-4" style="height:90px;">
+    <!-- AdSense 광고 영역 - 하단 -->
+  </div>
+
+</div><!-- /main container -->
+
+<div class="share-toast" id="shareToast">🔗 링크가 복사되었습니다!</div>
+
+<script>
+// ---- 색상 팔레트 ----
+const COLORS = ['#ef4444','#f97316','#eab308','#22c55e','#3b82f6','#8b5cf6','#ec4899','#14b8a6'];
+const EMOJIS = ['🎉','🎊','🎈','🏆','💪','🌟','🎯','🎁'];
+const SPEED_LABELS = {1:'매우 느림', 2:'느림', 3:'보통', 4:'빠름', 5:'매우 빠름'};
+
+let ladder = null; // {rungs, participants, results}
+let currentRevealIndex = 0;
+let revealedResults = {}; // participantIndex -> resultIndex
+let animatingPath = false;
+
+// ---- 초기화 ----
+document.addEventListener('DOMContentLoaded', () => {
+  renderInputs();
+  document.getElementById('participantCount').addEventListener('change', renderInputs);
+  loadFromURL();
+});
+
+function getCount() { return parseInt(document.getElementById('participantCount').value); }
+
+function updateSpeed() {
+  const v = document.getElementById('speedSlider').value;
+  document.getElementById('speedLabel').textContent = SPEED_LABELS[v];
+}
+
+// ---- 입력 렌더링 ----
+function renderInputs() {
+  const n = getCount();
+  const pContainer = document.getElementById('participantInputs');
+  const rContainer = document.getElementById('resultInputs');
+
+  // 기존 값 보존
+  const oldP = Array.from(pContainer.querySelectorAll('input')).map(i=>i.value);
+  const oldR = Array.from(rContainer.querySelectorAll('input')).map(i=>i.value);
+
+  pContainer.innerHTML = '';
+  rContainer.innerHTML = '';
+
+  for (let i = 0; i < n; i++) {
+    const pRow = document.createElement('div');
+    pRow.className = 'participant-row';
+    pRow.innerHTML = `
+      <span class="num-badge" style="background:${COLORS[i]}">${i+1}</span>
+      <input class="input-field" type="text" placeholder="참가자 ${i+1}" value="${oldP[i]||''}" id="p${i}">
+    `;
+    pContainer.appendChild(pRow);
+
+    const rRow = document.createElement('div');
+    rRow.className = 'participant-row';
+    rRow.innerHTML = `
+      <span class="num-badge" style="background:${COLORS[i]}">${i+1}</span>
+      <input class="input-field" type="text" placeholder="결과/벌칙 ${i+1}" value="${oldR[i]||''}" id="r${i}">
+    `;
+    rContainer.appendChild(rRow);
+  }
+}
+
+function switchTab(tab) {
+  document.getElementById('participantsTab').style.display = tab==='participants' ? 'block' : 'none';
+  document.getElementById('resultsTab').style.display = tab==='results' ? 'block' : 'none';
+  document.getElementById('tabParticipants').className = 'tab-btn' + (tab==='participants'?' active':'');
+  document.getElementById('tabResults').className = 'tab-btn' + (tab==='results'?' active':'');
+}
+
+// ---- 참가자/결과 수집 ----
+function getParticipants() {
+  const n = getCount();
+  return Array.from({length:n}, (_,i) => document.getElementById('p'+i)?.value.trim() || `참가자 ${i+1}`);
+}
+function getResults() {
+  const n = getCount();
+  return Array.from({length:n}, (_,i) => document.getElementById('r'+i)?.value.trim() || `결과 ${i+1}`);
+}
+
+// ---- 사다리 생성 ----
+function generateLadder() {
+  const n = getCount();
+  const participants = getParticipants();
+  const results = getResults();
+
+  // 세로선 사이에 가로줄 랜덤 생성 (인접 열에만)
+  const rows = 8; // 가로줄 위치 단계
+  const rungs = []; // {row, col} - col 열과 col+1 열 사이 가로줄
+  for (let r = 0; r < rows; r++) {
+    const cols = shuffle(Array.from({length:n-1},(_,i)=>i));
+    let prev = -2;
+    for (const c of cols) {
+      if (c !== prev+1 && c !== prev) { // 겹치지 않게
+        rungs.push({row:r, col:c});
+        prev = c;
+      }
+    }
+  }
+
+  ladder = {rungs, participants, results, n, rows};
+  revealedResults = {};
+
+  drawLadder(null);
+  showSection('ladderSection');
+}
+
+function regenerateLadder() {
+  if (!ladder) return;
+  revealedResults = {};
+  const n = ladder.n;
+  const rows = ladder.rows;
+  const rungs = [];
+  for (let r = 0; r < rows; r++) {
+    const cols = shuffle(Array.from({length:n-1},(_,i)=>i));
+    let prev = -2;
+    for (const c of cols) {
+      if (c !== prev+1 && c !== prev) {
+        rungs.push({row:r, col:c});
+        prev = c;
+      }
+    }
+  }
+  ladder.rungs = rungs;
+  drawLadder(null);
+  showSection('ladderSection');
+}
+
+// ---- 캔버스 그리기 ----
+function drawLadder(highlightPath, highlightCol) {
+  const {n, rungs, rows, participants, results} = ladder;
+  const canvas = document.getElementById('ladderCanvas');
+  const maxW = Math.min(window.innerWidth - 40, 560);
+  const W = maxW;
+  const TOP_PAD = 50, BOT_PAD = 50, SIDE_PAD = 20;
+  const colW = (W - SIDE_PAD*2) / (n-1);
+  const H = 400;
+  const rowH = (H - TOP_PAD - BOT_PAD) / (rows + 1);
+
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0,0,W,H);
+
+  // 배경
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0,0,W,H);
+
+  const colX = i => SIDE_PAD + i * colW;
+  const rowY = r => TOP_PAD + (r+1) * rowH;
+
+  // 세로선 그리기
+  for (let i = 0; i < n; i++) {
+    const isHL = highlightPath && highlightPath.some(s => s.col === i);
+    ctx.strokeStyle = isHL ? COLORS[i < COLORS.length ? i : 0] : '#d1d5db';
+    ctx.lineWidth = isHL ? 3 : 2;
+    ctx.beginPath();
+    ctx.moveTo(colX(i), TOP_PAD - 10);
+    ctx.lineTo(colX(i), H - BOT_PAD + 10);
+    ctx.stroke();
+  }
+
+  // 가로줄 그리기
+  for (const rung of rungs) {
+    const x1 = colX(rung.col);
+    const x2 = colX(rung.col+1);
+    const y = rowY(rung.row);
+    const isHL = highlightPath && highlightPath.some(s => s.type==='rung' && s.row===rung.row && s.col===rung.col);
+    ctx.strokeStyle = isHL ? '#f59e0b' : '#94a3b8';
+    ctx.lineWidth = isHL ? 4 : 2;
+    ctx.beginPath();
+    ctx.moveTo(x1, y);
+    ctx.lineTo(x2, y);
+    ctx.stroke();
+  }
+
+  // 참가자 이름 (상단)
+  for (let i = 0; i < n; i++) {
+    const x = colX(i);
+    ctx.save();
+    ctx.fillStyle = COLORS[i];
+    ctx.font = 'bold 13px "Noto Sans KR", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    // 배경 원
+    ctx.beginPath();
+    ctx.arc(x, TOP_PAD/2, 18, 0, Math.PI*2);
+    ctx.fillStyle = COLORS[i];
+    ctx.fill();
+    ctx.fillStyle = 'white';
+    const name = participants[i].length > 3 ? participants[i].slice(0,3) : participants[i];
+    ctx.fillText(name, x, TOP_PAD/2);
+    ctx.restore();
+  }
+
+  // 결과 (하단) - 공개된 것만 또는 전체
+  const resultOrder = computeResults();
+  for (let i = 0; i < n; i++) {
+    const x = colX(i);
+    const isRevealed = revealedResults[i] !== undefined;
+    ctx.save();
+    ctx.font = 'bold 12px "Noto Sans KR", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    if (isRevealed) {
+      const rIdx = resultOrder[i];
+      ctx.fillStyle = COLORS[rIdx % COLORS.length];
+      ctx.beginPath();
+      ctx.roundRect(x-22, H-BOT_PAD/2-12, 44, 24, 6);
+      ctx.fill();
+      ctx.fillStyle = 'white';
+      const res = results[rIdx];
+      ctx.fillText(res.length > 4 ? res.slice(0,4)+'…' : res, x, H-BOT_PAD/2);
+    } else {
+      ctx.fillStyle = '#e2e8f0';
+      ctx.beginPath();
+      ctx.roundRect(x-22, H-BOT_PAD/2-12, 44, 24, 6);
+      ctx.fill();
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText('?', x, H-BOT_PAD/2);
+    }
+    ctx.restore();
+  }
+
+  // 경로 하이라이트 (점)
+  if (highlightPath && highlightCol !== undefined) {
+    // 현재 위치 표시
+    // done by animation
+  }
+}
+
+// ---- 경로 계산 ----
+function computeResult(startCol) {
+  const {rungs, rows, n} = ladder;
+  let col = startCol;
+  const path = [{col, type:'vert', row:-1}];
+
+  for (let r = 0; r < rows; r++) {
+    // 이 행에 가로줄이 있나?
+    const rungRight = rungs.find(rg => rg.row===r && rg.col===col);
+    const rungLeft  = rungs.find(rg => rg.row===r && rg.col===col-1);
+    if (rungRight) {
+      path.push({col, type:'rung', row:r, dir:'right'});
+      col++;
+    } else if (rungLeft) {
+      path.push({col, type:'rung', row:r, dir:'left'});
+      col--;
+    }
+    path.push({col, type:'vert', row:r});
+  }
+  return {col, path};
+}
+
+function computeResults() {
+  const {n} = ladder;
+  const map = {};
+  for (let i = 0; i < n; i++) {
+    map[i] = computeResult(i).col;
+  }
+  return map;
+}
+
+// ---- 애니메이션 ----
+function animatePath(startCol, onDone) {
+  if (animatingPath) return;
+  animatingPath = true;
+
+  const speed = parseInt(document.getElementById('speedSlider').value);
+  const stepMs = [0, 300, 200, 120, 70, 30][speed];
+
+  const {path, col: endCol} = computeResult(startCol);
+  const {n, rows, participants, results} = ladder;
+  const canvas = document.getElementById('ladderCanvas');
+  const maxW = Math.min(window.innerWidth - 40, 560);
+  const W = maxW;
+  const TOP_PAD = 50, BOT_PAD = 50, SIDE_PAD = 20;
+  const colW = (W - SIDE_PAD*2) / (n-1);
+  const H = 400;
+  const rowH = (H - TOP_PAD - BOT_PAD) / (rows + 1);
+  const colX = i => SIDE_PAD + i * colW;
+  const rowY = r => TOP_PAD + (r+1) * rowH;
+
+  let step = 0;
+  const ctx = canvas.getContext('2d');
+
+  function drawDot(currentCol, currentRow) {
+    drawLadder(null); // redraw base
+    // draw path so far
+    for (let s = 0; s <= step; s++) {
+      const seg = path[s];
+      ctx.save();
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      if (seg.type === 'rung') {
+        const y = rowY(seg.row);
+        const x1 = colX(seg.col);
+        const x2 = seg.dir==='right' ? colX(seg.col+1) : colX(seg.col-1);
+        ctx.beginPath();
+        ctx.moveTo(x1, y);
+        ctx.lineTo(x2, y);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    // draw ball
+    const y = step === 0 ? TOP_PAD/2 : (path[step].row < 0 ? TOP_PAD : rowY(path[step].row));
+    const x = colX(currentCol);
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(x, y, 10, 0, Math.PI*2);
+    ctx.fillStyle = COLORS[startCol % COLORS.length];
+    ctx.fill();
+    ctx.strokeStyle = 'white';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function next() {
+    if (step >= path.length) {
+      animatingPath = false;
+      revealedResults[startCol] = endCol;
+      drawLadder(null);
+      onDone && onDone(endCol);
+      return;
+    }
+    drawDot(path[step].col, path[step].row);
+    step++;
+    setTimeout(next, stepMs);
+  }
+  next();
+}
+
+// ---- 전체 공개 ----
+function revealAll() {
+  const {n} = ladder;
+  let i = 0;
+  function revealNext() {
+    if (i >= n) {
+      showSection('resultsSection');
+      buildResultsDisplay();
+      return;
+    }
+    animatePath(i, () => {
+      i++;
+      setTimeout(revealNext, 400);
+    });
+  }
+  revealNext();
+}
+
+// ---- 한 명씩 공개 ----
+function startRevealOne() {
+  showSection('revealOneSection');
+  buildRevealButtons();
+}
+
+function buildRevealButtons() {
+  const {n, participants} = ladder;
+  const container = document.getElementById('revealButtons');
+  container.innerHTML = '';
+  for (let i = 0; i < n; i++) {
+    const btn = document.createElement('button');
+    btn.className = 'reveal-btn w-full mb-2';
+    btn.id = `revealBtn${i}`;
+    const isRevealed = revealedResults[i] !== undefined;
+    if (isRevealed) {
+      const rIdx = computeResults()[i];
+      btn.textContent = `${participants[i]} → ${ladder.results[rIdx]}`;
+      btn.disabled = true;
+      btn.style.opacity = '0.6';
+    } else {
+      btn.innerHTML = `<span style="color:${COLORS[i]}">●</span> ${participants[i]} 확인하기`;
+    }
+    btn.onclick = () => revealOne(i);
+    container.appendChild(btn);
+  }
+
+  // 모두 공개 시 결과 보기 버튼
+  const allDone = Object.keys(revealedResults).length === n;
+  if (allDone) {
+    const viewBtn = document.createElement('button');
+    viewBtn.className = 'btn-primary mt-3';
+    viewBtn.textContent = '🎉 전체 결과 보기';
+    viewBtn.onclick = () => { showSection('resultsSection'); buildResultsDisplay(); };
+    container.appendChild(viewBtn);
+  }
+}
+
+function revealOne(idx) {
+  if (revealedResults[idx] !== undefined || animatingPath) return;
+  backToLadder();
+  setTimeout(() => {
+    animatePath(idx, (endCol) => {
+      const {results, participants} = ladder;
+      showModal(participants[idx], results[endCol], idx);
+      buildRevealButtons();
+    });
+  }, 300);
+}
+
+function showModal(name, result, idx) {
+  document.getElementById('modalEmoji').textContent = EMOJIS[idx % EMOJIS.length];
+  document.getElementById('modalName').textContent = name;
+  const rEl = document.getElementById('modalResult');
+  rEl.textContent = result;
+  rEl.className = 'text-3xl font-black text-purple-600 mt-2 result-reveal';
+  void rEl.offsetWidth;
+  rEl.className = 'text-3xl font-black text-purple-600 mt-2 result-reveal';
+  document.getElementById('resultModal').style.display = 'flex';
+}
+
+function closeModal() {
+  document.getElementById('resultModal').style.display = 'none';
+  showSection('revealOneSection');
+}
+
+function backToLadder() {
+  document.getElementById('resultModal').style.display = 'none';
+  showSection('ladderSection');
+}
+
+// ---- 결과 디스플레이 ----
+function buildResultsDisplay() {
+  const {participants, results, n} = ladder;
+  const resultOrder = computeResults();
+  const container = document.getElementById('resultsDisplay');
+  container.innerHTML = '';
+
+  for (let i = 0; i < n; i++) {
+    const rIdx = resultOrder[i];
+    const div = document.createElement('div');
+    div.className = 'flex items-center justify-between p-3 mb-2 rounded-xl';
+    div.style.background = COLORS[i] + '15';
+    div.style.borderLeft = `4px solid ${COLORS[i]}`;
+    div.innerHTML = `
+      <div class="flex items-center gap-3">
+        <span style="width:32px;height:32px;border-radius:50%;background:${COLORS[i]};display:flex;align-items:center;justify-content:center;color:white;font-weight:900;font-size:14px;">${i+1}</span>
+        <span class="font-bold text-gray-800">${participants[i]}</span>
+      </div>
+      <span class="result-badge" style="background:${COLORS[rIdx]}20;color:${COLORS[rIdx]};border:2px solid ${COLORS[rIdx]}40;">${results[rIdx]}</span>
+    `;
+    container.appendChild(div);
+  }
+}
+
+// ---- 공유 기능 ----
+function shareGame() {
+  const participants = getParticipants();
+  const results = getResults();
+  const count = getCount();
+  const params = new URLSearchParams();
+  params.set('n', count);
+  params.set('p', participants.join(','));
+  params.set('r', results.join(','));
+  const url = `${location.origin}${location.pathname}?${params.toString()}`;
+  navigator.clipboard.writeText(url).then(() => showToast()).catch(() => {
+    prompt('아래 링크를 복사하세요:', url);
+  });
+}
+
+function showToast() {
+  const toast = document.getElementById('shareToast');
+  toast.style.display = 'block';
+  setTimeout(() => { toast.style.display = 'none'; }, 2500);
+}
+
+function loadFromURL() {
+  const params = new URLSearchParams(location.search);
+  if (!params.has('n')) return;
+  const n = parseInt(params.get('n'));
+  if (n < 2 || n > 8) return;
+  document.getElementById('participantCount').value = n;
+  renderInputs();
+  const ps = (params.get('p')||'').split(',');
+  const rs = (params.get('r')||'').split(',');
+  for (let i = 0; i < n; i++) {
+    const pEl = document.getElementById('p'+i);
+    const rEl = document.getElementById('r'+i);
+    if (pEl && ps[i]) pEl.value = ps[i];
+    if (rEl && rs[i]) rEl.value = rs[i];
+  }
+}
+
+// ---- 섹션 전환 ----
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById(id);
+  if (el) el.classList.add('active');
+  if (id === 'ladderSection') drawLadder(null);
+}
+
+function resetGame() {
+  revealedResults = {};
+  ladder = null;
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('setupSection').scrollIntoView({behavior:'smooth'});
+}
+
+// ---- 유틸 ----
+function shuffle(arr) {
+  for (let i = arr.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]] = [arr[j],arr[i]];
+  }
+  return arr;
+}
+</script>
+</body>
+</html>
